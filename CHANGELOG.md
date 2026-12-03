@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.69](https://github.com/d0ugal/slzb-exporter/compare/v2.16.68...v2.16.69) (2026-12-03)
+
+
+### Bug Fixes
+
+* Update google.golang.org/genproto/googleapis/api digest to 22e8acf ([1939300](https://github.com/d0ugal/slzb-exporter/commit/1939300010b6d053027d83bb4319337deb9bcac6))
+* Update google.golang.org/genproto/googleapis/api digest to 28d205f ([84fb942](https://github.com/d0ugal/slzb-exporter/commit/84fb942c12a328276380c6b3054b87cb18f05747))
+* Update google.golang.org/genproto/googleapis/rpc digest to 22e8acf ([001152f](https://github.com/d0ugal/slzb-exporter/commit/001152ffee5382265c2d9ba84313d07e50fabdd2))
+* Update google.golang.org/genproto/googleapis/rpc digest to 28d205f ([dfaa205](https://github.com/d0ugal/slzb-exporter/commit/dfaa20591fe4b11d7da4fc28b26ad5c9587c2821))
+* Update google.golang.org/genproto/googleapis/rpc digest to 828f6ef ([0f870b7](https://github.com/d0ugal/slzb-exporter/commit/0f870b799e32fc39707f161ea37f357b9335f060))
+
 ## [2.16.68](https://github.com/d0ugal/slzb-exporter/compare/v2.16.67...v2.16.68) (2026-12-01)
 
 
