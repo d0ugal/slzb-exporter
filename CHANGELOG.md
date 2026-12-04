@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.70](https://github.com/d0ugal/slzb-exporter/compare/v2.16.69...v2.16.70) (2026-12-04)
+
+
+### Bug Fixes
+
+* Update opentelemetry-go monorepo to v1.48.0 ([dea3043](https://github.com/d0ugal/slzb-exporter/commit/dea3043457599510196f2fb36946285b701f51b6))
+
 ## [2.16.69](https://github.com/d0ugal/slzb-exporter/compare/v2.16.68...v2.16.69) (2026-12-03)
 
 
