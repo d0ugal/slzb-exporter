@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.72](https://github.com/d0ugal/slzb-exporter/compare/v2.16.71...v2.16.72) (2026-12-12)
+
+
+### Bug Fixes
+
+* Update go toolchain directive to v1.27.5 ([afa1a67](https://github.com/d0ugal/slzb-exporter/commit/afa1a6716e0a0cfcb029c58b50926cd74e6b059a))
+* Update google.golang.org/genproto/googleapis/api digest to ec42e8b ([308afbe](https://github.com/d0ugal/slzb-exporter/commit/308afbee502d20892d6e9712c87947bca5df632d))
+* Update google.golang.org/genproto/googleapis/rpc digest to ec42e8b ([b2fcdff](https://github.com/d0ugal/slzb-exporter/commit/b2fcdfff70d2b257ee343b418e0692f8d536b980))
+* Update module github.com/bytedance/sonic to v1.16.0 ([5c5380d](https://github.com/d0ugal/slzb-exporter/commit/5c5380d82f4dfd6cfc7a9664d7c6c9f029b690ba))
+* Update module go.mongodb.org/mongo-driver/v2 to v2.11.0 ([bbca809](https://github.com/d0ugal/slzb-exporter/commit/bbca809f0dfe12fc1e1f9296bc73758f22b14440))
+* Update module go.opentelemetry.io/proto/otlp to v1.12.0 ([1aaed09](https://github.com/d0ugal/slzb-exporter/commit/1aaed0943455ae3dd2985ef6e46d2cc20c8e3c0d))
+* Update module golang.org/x/arch to v0.34.0 ([c89bc2e](https://github.com/d0ugal/slzb-exporter/commit/c89bc2e2737aec3cc58c7aa9282befef233a10ec))
+* Update module golang.org/x/crypto to v0.61.0 ([82f6a45](https://github.com/d0ugal/slzb-exporter/commit/82f6a4506c144776f4020f476dc894a0db32d2d2))
+* Update module golang.org/x/net to v0.64.0 ([e5fed69](https://github.com/d0ugal/slzb-exporter/commit/e5fed69cb4180fa5a0da449e4ba066878c5fa43b))
+* Update module golang.org/x/net to v0.65.0 ([129be49](https://github.com/d0ugal/slzb-exporter/commit/129be495ac43451cf6da2ea9bd7ec30e2da76c76))
+* Update module google.golang.org/grpc to v1.85.1 ([0e2de17](https://github.com/d0ugal/slzb-exporter/commit/0e2de17128e9d8f6acfbae69c5cbbe8d14497920))
+
 ## [2.16.71](https://github.com/d0ugal/slzb-exporter/compare/v2.16.70...v2.16.71) (2026-12-08)
 
 
