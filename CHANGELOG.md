@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.73](https://github.com/d0ugal/slzb-exporter/compare/v2.16.72...v2.16.73) (2026-12-19)
+
+
+### Bug Fixes
+
+* Update google.golang.org/genproto/googleapis/api digest to 5f09e1c ([1e03c23](https://github.com/d0ugal/slzb-exporter/commit/1e03c234edcff00be773d52be1672a3e9b96381d))
+* Update google.golang.org/genproto/googleapis/rpc digest to 5f09e1c ([603c253](https://github.com/d0ugal/slzb-exporter/commit/603c253696feeaade7f53735c76013afa5fad882))
+* Update module github.com/gabriel-vasile/mimetype to v1.4.17 ([e25e06a](https://github.com/d0ugal/slzb-exporter/commit/e25e06a38d7b9a1437afe45d54b3c82cdb58872c))
+* Update module github.com/grpc-ecosystem/grpc-gateway/v2 to v2.35.0 ([f7e98ad](https://github.com/d0ugal/slzb-exporter/commit/f7e98ad5c8a3c6b59bd7f0f8039568210add5cb0))
+* Update module github.com/klauspost/compress to v1.21.0 ([06fbd91](https://github.com/d0ugal/slzb-exporter/commit/06fbd91fa47204f0c7aeb040010068e8c0acba4d))
+* Update module golang.org/x/crypto to v0.62.0 ([db71220](https://github.com/d0ugal/slzb-exporter/commit/db71220a3bb74c4849d5e50bd89d293bc2115a7c))
+
 ## [2.16.72](https://github.com/d0ugal/slzb-exporter/compare/v2.16.71...v2.16.72) (2026-12-13)
 
 
