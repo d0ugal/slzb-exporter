@@ -148,6 +148,12 @@ slzb_device_temperature_celsius
 slzb_device_heap_ratio
 ```
 
+## Grafana Dashboard
+
+![SLZB Exporter dashboard](dashboards/slzb-exporter.png)
+
+An example dashboard is in [`dashboards/slzb-exporter.json`](dashboards/slzb-exporter.json). In Grafana, go to **Dashboards > New > Import**, upload the file and choose your Prometheus-compatible data source. The `job` variable is filled in from your scrape configuration.
+
 ## Development
 
 ### Building
