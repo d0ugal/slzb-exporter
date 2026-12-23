@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.74](https://github.com/d0ugal/slzb-exporter/compare/v2.16.73...v2.16.74) (2026-12-23)
+
+
+### Bug Fixes
+
+* Update module github.com/cenkalti/backoff/v7 to v7.1.0 ([d10b795](https://github.com/d0ugal/slzb-exporter/commit/d10b7957aff05fe51e170ac54e97b666135f59f6))
+
 ## [2.16.73](https://github.com/d0ugal/slzb-exporter/compare/v2.16.72...v2.16.73) (2026-12-22)
 
 
