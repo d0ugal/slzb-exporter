@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.75](https://github.com/d0ugal/slzb-exporter/compare/v2.16.74...v2.16.75) (2026-12-24)
+
+
+### Bug Fixes
+
+* Update module github.com/cenkalti/backoff/v7 to v7.1.1 ([36cbfae](https://github.com/d0ugal/slzb-exporter/commit/36cbfaee9de0ff0f0fb4a9f2dce8eebff91a4b30))
+* Update module github.com/grafana/pyroscope-go/godeltaprof to v0.1.13 ([eaa2f4d](https://github.com/d0ugal/slzb-exporter/commit/eaa2f4d46285c8979c4fb5b80bc995c41eb0f4f2))
+* Update module github.com/pandatix/go-abnf to v0.6.0 ([e35ea18](https://github.com/d0ugal/slzb-exporter/commit/e35ea18be9b43204971a60527adbac6ff5808564))
+* Update module github.com/prometheus/common to v0.75.0 ([9c76feb](https://github.com/d0ugal/slzb-exporter/commit/9c76febb57aba4cee1dda304ffff38d70e20d954))
+
 ## [2.16.74](https://github.com/d0ugal/slzb-exporter/compare/v2.16.73...v2.16.74) (2026-12-23)
 
 
