@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   slzb-exporter:
-    image: ghcr.io/d0ugal/slzb-exporter:v2.16.74@sha256:6efbecb72affb66c5c226236e6345e822f2fd7f64c822fbbacae71e03df583e2
+    image: ghcr.io/d0ugal/slzb-exporter:v2.16.75@sha256:bd2a3ac342723f65e6ea2604cd2d08c00905fd338cd78bf86fb35ee1a930ff47
     container_name: slzb-exporter
     ports:
       - "9110:9110"
