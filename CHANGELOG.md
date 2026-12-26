@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.76](https://github.com/d0ugal/slzb-exporter/compare/v2.16.75...v2.16.76) (2026-12-26)
+
+
+### Bug Fixes
+
+* Update module github.com/bytedance/gopkg to v0.2.0 ([10ffaa2](https://github.com/d0ugal/slzb-exporter/commit/10ffaa2ddcf998c6a98f76a6d9b5332dfd5bd3a2))
+* Update module github.com/cenkalti/backoff/v7 to v7.1.3 ([fdae1d2](https://github.com/d0ugal/slzb-exporter/commit/fdae1d214694f9968b06806f414841fdf57050f8))
+* Update module github.com/gin-gonic/gin to v1.13.0 ([01a5f2d](https://github.com/d0ugal/slzb-exporter/commit/01a5f2dfaa200fb0c23a230dee7b58ef85ac84ab))
+
 ## [2.16.75](https://github.com/d0ugal/slzb-exporter/compare/v2.16.74...v2.16.75) (2026-12-24)
 
 
