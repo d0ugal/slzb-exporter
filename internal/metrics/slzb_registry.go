@@ -34,14 +34,12 @@ type SLZBRegistry struct {
 	SLZBCollectionErrors   *prometheus.CounterVec
 
 	// Firmware Update Status
-	SLZBFirmwareCurrentVersion  *prometheus.GaugeVec
-	SLZBFirmwareUpdateAvailable *prometheus.GaugeVec
-	SLZBFirmwareLastCheckTime   *prometheus.GaugeVec
+	SLZBFirmwareCurrentVersion *prometheus.GaugeVec
+	SLZBFirmwareLastCheckTime  *prometheus.GaugeVec
 
 	// Configuration Management
-	SLZBConfigBackupStatus   *prometheus.GaugeVec
-	SLZBConfigLastBackupTime *prometheus.GaugeVec
-	SLZBConfigFileCount      *prometheus.GaugeVec
+	SLZBConfigBackupStatus *prometheus.GaugeVec
+	SLZBConfigFileCount    *prometheus.GaugeVec
 
 	// Performance Benchmarks
 	SLZBAPIResponseTimeSeconds    *prometheus.HistogramVec
@@ -241,16 +239,6 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 
 	baseRegistry.AddMetricInfo("slzb_firmware_current_version", "Current firmware version (always 1, used for joining with labels)", []string{"device", "version", "build_date"})
 
-	slzb.SLZBFirmwareUpdateAvailable = factory.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "slzb_firmware_update_available",
-			Help: "Firmware update availability (1=available, 0=not_available)",
-		},
-		[]string{"device", "available_version"},
-	)
-
-	baseRegistry.AddMetricInfo("slzb_firmware_update_available", "Firmware update availability (1=available, 0=not_available)", []string{"device", "available_version"})
-
 	slzb.SLZBFirmwareLastCheckTime = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
 			Name: "slzb_firmware_last_check_timestamp",
@@ -271,16 +259,6 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 	)
 
 	baseRegistry.AddMetricInfo("slzb_config_backup_status", "Status of the last configuration backup (1=success, 0=failure)", []string{"device", "backup_type"})
-
-	slzb.SLZBConfigLastBackupTime = factory.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "slzb_config_last_backup_timestamp",
-			Help: "Unix timestamp of the last successful configuration backup",
-		},
-		[]string{"device", "backup_type"},
-	)
-
-	baseRegistry.AddMetricInfo("slzb_config_last_backup_timestamp", "Unix timestamp of the last successful configuration backup", []string{"device", "backup_type"})
 
 	slzb.SLZBConfigFileCount = factory.NewGaugeVec(
 		prometheus.GaugeOpts{

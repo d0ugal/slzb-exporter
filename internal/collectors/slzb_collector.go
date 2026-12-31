@@ -756,12 +756,6 @@ func (sc *SLZBCollector) collectFirmwareStatus(ctx context.Context, deviceName s
 		}
 	}
 
-	// Check for firmware updates (this would require additional API calls)
-	// For now, we'll set a default value
-	sc.metrics.SLZBFirmwareUpdateAvailable.With(prometheus.Labels{
-		"device":            deviceName,
-		"available_version": "unknown",
-	}).Set(0)
 	sc.metrics.SLZBFirmwareLastCheckTime.With(prometheus.Labels{
 		"device": deviceName,
 	}).Set(float64(time.Now().Unix()))
@@ -960,10 +954,6 @@ func (sc *SLZBCollector) collectConfigurationMetrics(ctx context.Context, device
 			"device":      deviceName,
 			"backup_type": "auto",
 		}).Set(1)
-		sc.metrics.SLZBConfigLastBackupTime.With(prometheus.Labels{
-			"device":      deviceName,
-			"backup_type": "auto",
-		}).Set(float64(time.Now().Unix()))
 	} else {
 		sc.metrics.SLZBConfigBackupStatus.With(prometheus.Labels{
 			"device":      deviceName,

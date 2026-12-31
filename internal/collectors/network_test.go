@@ -3,8 +3,8 @@ package collectors
 import (
 	"testing"
 
-	"github.com/d0ugal/slzb-exporter/internal/metrics"
 	promexporter_metrics "github.com/d0ugal/promexporter/metrics"
+	"github.com/d0ugal/slzb-exporter/internal/metrics"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
