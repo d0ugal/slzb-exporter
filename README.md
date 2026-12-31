@@ -26,10 +26,8 @@ A Prometheus exporter for SLZB-06 Zigbee 3.0 PoE Ethernet USB Adapters.
 | `slzb_last_collection_timestamp` | gauge | `device` | Unix timestamp of the last successful collection from SLZB device |
 | `slzb_collection_errors_total` | counter | `device`, `error_type` | Total number of collection errors for SLZB device by error type |
 | `slzb_firmware_current_version` | gauge | `device`, `version`, `build_date` | Current firmware version (always 1, used for joining with labels) |
-| `slzb_firmware_update_available` | gauge | `device`, `available_version` | Firmware update availability (1=available, 0=not_available) |
 | `slzb_firmware_last_check_timestamp` | gauge | `device` | Unix timestamp of last firmware check |
 | `slzb_config_backup_status` | gauge | `device`, `backup_type` | Status of the last configuration backup (1=success, 0=failure) |
-| `slzb_config_last_backup_timestamp` | gauge | `device`, `backup_type` | Unix timestamp of the last successful configuration backup |
 | `slzb_config_files` | gauge | `device`, `file_type` | Number of configuration files on the device |
 | `slzb_api_response_time_seconds` | histogram | `device`, `action` | Histogram of API response times in seconds |
 | `slzb_api_timeout_errors_total` | counter | `device`, `action` | Total number of API timeout errors when making requests to SLZB device |
