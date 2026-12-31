@@ -618,6 +618,11 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 		}
 	}
 
+	// Addresses are labels, so drop the previous series before setting new ones
+	device := prometheus.Labels{"device": deviceName}
+	sc.metrics.SLZBEthernetConnected.DeletePartialMatch(device)
+	sc.metrics.SLZBWifiConnected.DeletePartialMatch(device)
+
 	// Set ethernet connection metrics
 	if ethConnected {
 		sc.metrics.SLZBEthernetConnected.With(prometheus.Labels{
