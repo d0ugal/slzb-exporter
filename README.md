@@ -12,7 +12,8 @@ A Prometheus exporter for SLZB-06 Zigbee 3.0 PoE Ethernet USB Adapters.
 | `slzb_device_temperature_celsius` | gauge | `device` | SLZB device temperature in degrees Celsius |
 | `slzb_device_uptime_seconds` | gauge | `device` | SLZB device uptime in seconds since last boot |
 | `slzb_socket_uptime_seconds` | gauge | `device` | SLZB socket connection uptime in seconds since connection established |
-| `slzb_socket_connected` | gauge | `device`, `connections` | SLZB socket connection status (1=connected, 0=disconnected) |
+| `slzb_socket_connected` | gauge | `device` | SLZB socket connection status (1=connected, 0=disconnected) |
+| `slzb_socket_connections` | gauge | `device` | Number of clients connected to the SLZB socket |
 | `slzb_device_operational_mode` | gauge | `device`, `mode` | SLZB device operational mode (1=active, 0=inactive) with mode label |
 | `slzb_device_heap_free_bytes` | gauge | `device` | SLZB device free heap memory in bytes |
 | `slzb_device_heap_size_bytes` | gauge | `device` | SLZB device total heap memory in bytes |

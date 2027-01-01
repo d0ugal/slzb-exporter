@@ -3,9 +3,11 @@ package collectors
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -208,6 +210,8 @@ func (sc *SLZBCollector) collectMetrics(ctx context.Context) {
 			)
 		}
 
+		sc.dropDeviceSeries(deviceID)
+
 		slog.Error("Device unreachable", "device", deviceID)
 
 		return
@@ -269,6 +273,22 @@ func (sc *SLZBCollector) collectMetrics(ctx context.Context) {
 
 	// Add a small delay between requests
 	time.Sleep(500 * time.Millisecond)
+}
+
+// dropDeviceSeries removes what was last read from the device, so that it is not
+// reported as current while the device cannot be reached.
+func (sc *SLZBCollector) dropDeviceSeries(deviceName string) {
+	device := prometheus.Labels{"device": deviceName}
+
+	for _, gauge := range []*prometheus.GaugeVec{
+		sc.metrics.SLZBDeviceTemp, sc.metrics.SLZBUptime, sc.metrics.SLZBSocketUptime,
+		sc.metrics.SLZBSocketConnected, sc.metrics.SLZBSocketConnections, sc.metrics.SLZBDeviceMode,
+		sc.metrics.SLZBHeapFree, sc.metrics.SLZBHeapSize, sc.metrics.SLZBHeapRatio,
+		sc.metrics.SLZBEthernetConnected, sc.metrics.SLZBWifiConnected, sc.metrics.SLZBWifiRSSI,
+		sc.metrics.SLZBFirmwareCurrentVersion, sc.metrics.SLZBConfigFileCount, sc.metrics.SLZBConfigBackupStatus,
+	} {
+		gauge.DeletePartialMatch(device)
+	}
 }
 
 // collectDeviceInfo collects device information and caches it
@@ -375,6 +395,14 @@ func (sc *SLZBCollector) collectDeviceInfo(ctx context.Context, deviceName strin
 	return true
 }
 
+// countTimeout counts a failed request that failed by running out of time
+func (sc *SLZBCollector) countTimeout(deviceName, action string, err error) {
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		sc.metrics.SLZBAPITimeoutErrorsTotal.With(prometheus.Labels{"device": deviceName, "action": action}).Inc()
+	}
+}
+
 // handleDeviceInfoRequestError handles request errors for device info collection
 func (sc *SLZBCollector) handleDeviceInfoRequestError(deviceName string, err error) {
 	sc.metrics.SLZBHTTPErrorsTotal.With(prometheus.Labels{
@@ -382,10 +410,7 @@ func (sc *SLZBCollector) handleDeviceInfoRequestError(deviceName string, err err
 		"action":     "0",
 		"error_type": "request_error",
 	}).Inc()
-	sc.metrics.SLZBAPITimeoutErrorsTotal.With(prometheus.Labels{
-		"device": deviceName,
-		"action": "0",
-	}).Inc()
+	sc.countTimeout(deviceName, "0", err)
 	slog.Error("Failed to get device info", "error", err)
 }
 
@@ -498,6 +523,7 @@ func (sc *SLZBCollector) updateDeviceBasicMetrics(deviceName string, deviceData 
 
 	// Extract device operational mode
 	if operationalMode, ok := deviceData["operationalMode"]; ok {
+		sc.metrics.SLZBDeviceMode.DeletePartialMatch(prometheus.Labels{"device": deviceName})
 		sc.metrics.SLZBDeviceMode.With(prometheus.Labels{
 			"device": deviceName,
 			"mode":   operationalMode,
@@ -516,24 +542,55 @@ func (sc *SLZBCollector) updateDeviceUptimeMetrics(deviceName string, deviceData
 		}
 	}
 
-	// Update socket uptime and connection status
-	if socketUptimeStr, ok := deviceData["connectedSocket"]; ok {
-		if socketUptimeSeconds := sc.parseUptime(socketUptimeStr); socketUptimeSeconds > 0 {
-			sc.metrics.SLZBSocketUptime.With(prometheus.Labels{
-				"device": deviceName,
-			}).Set(float64(socketUptimeSeconds))
-			sc.metrics.SLZBSocketConnected.With(prometheus.Labels{
-				"device":      deviceName,
-				"connections": "1",
-			}).Set(1)
-		}
-	} else {
-		sc.metrics.SLZBSocketConnected.With(prometheus.Labels{
-			"device":      deviceName,
-			"connections": "0",
-		}).Set(0)
+	sc.updateSocketMetrics(deviceName, deviceData)
+}
+
+// updateSocketMetrics updates the state of the serial-over-network socket
+func (sc *SLZBCollector) updateSocketMetrics(deviceName string, deviceData map[string]string) {
+	uptime := sc.parseUptime(deviceData["connectedSocket"])
+	connections := socketConnections(deviceData["connectedSocketStatus"])
+
+	// Older firmware reports only the uptime of the connection
+	if _, reported := deviceData["connectedSocketStatus"]; !reported && uptime > 0 {
+		connections = 1
+	}
+
+	device := prometheus.Labels{"device": deviceName}
+	sc.metrics.SLZBSocketConnections.With(device).Set(float64(connections))
+
+	if connections == 0 {
+		sc.metrics.SLZBSocketConnected.With(device).Set(0)
+		sc.metrics.SLZBSocketUptime.DeletePartialMatch(device)
+
+		return
+	}
+
+	sc.metrics.SLZBSocketConnected.With(device).Set(1)
+
+	if uptime > 0 {
+		sc.metrics.SLZBSocketUptime.With(device).Set(float64(uptime))
 	}
 }
+
+// socketConnections reads the count from a status such as "Yes, 1 connections".
+func socketConnections(status string) int {
+	rest, ok := strings.CutPrefix(status, "Yes, ")
+	if !ok {
+		return 0
+	}
+
+	count, _, _ := strings.Cut(rest, " ")
+
+	n, err := strconv.Atoi(count)
+	if err != nil {
+		return 0
+	}
+
+	return n
+}
+
+// heapUnit is the unit of espHeapFree and espHeapSize: the device reports KiB.
+const heapUnit = 1024
 
 // updateDeviceHeapMetrics updates heap-related metrics
 func (sc *SLZBCollector) updateDeviceHeapMetrics(deviceName string, deviceData map[string]string) {
@@ -545,7 +602,7 @@ func (sc *SLZBCollector) updateDeviceHeapMetrics(deviceName string, deviceData m
 	// Parse heap free
 	if heapFreeStr, ok := deviceData["espHeapFree"]; ok {
 		if parsedHeapFree, err := strconv.ParseFloat(heapFreeStr, 64); err == nil {
-			heapFree = parsedHeapFree
+			heapFree = parsedHeapFree * heapUnit
 			sc.metrics.SLZBHeapFree.With(prometheus.Labels{
 				"device": deviceName,
 			}).Set(heapFree)
@@ -557,7 +614,7 @@ func (sc *SLZBCollector) updateDeviceHeapMetrics(deviceName string, deviceData m
 	// Parse heap size
 	if heapSizeStr, ok := deviceData["espHeapSize"]; ok {
 		if parsedHeapSize, err := strconv.ParseFloat(heapSizeStr, 64); err == nil {
-			heapSize = parsedHeapSize
+			heapSize = parsedHeapSize * heapUnit
 			sc.metrics.SLZBHeapSize.With(prometheus.Labels{
 				"device": deviceName,
 			}).Set(heapSize)
@@ -643,9 +700,7 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			"subnet_mask": "none",
 			"dns_server":  "none",
 		}).Set(0)
-		sc.metrics.SLZBWifiRSSI.With(prometheus.Labels{
-			"device": deviceName,
-		}).Set(0)
+		sc.metrics.SLZBWifiRSSI.DeletePartialMatch(device)
 		slog.Info("Ethernet connected from device info", "device", deviceName, "ip", ipAddr, "mac", macAddr, "gateway", gateway, "subnet", subnet, "dns", dns, "speed", speedMbps)
 	} else {
 		sc.metrics.SLZBEthernetConnected.With(prometheus.Labels{
@@ -686,7 +741,7 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 
 		wifiConnected := 0.0
 
-		if wifiConn, ok := deviceData["wifiConnected"]; ok && wifiConn == "1" {
+		if wifiConn, ok := deviceData["wifiConnected"]; ok && (wifiConn == "Connected" || wifiConn == "1") {
 			wifiConnected = 1.0
 		}
 
@@ -700,17 +755,13 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			"dns_server":  wifiGateway,
 		}).Set(wifiConnected)
 
-		rssi := 0.0
-
-		if rssiStr, ok := deviceData["wifiRssi"]; ok {
-			if parsed, err := strconv.ParseFloat(rssiStr, 64); err == nil {
-				rssi = parsed
-			}
+		// A radio that is off reports "Off", which is not a signal strength
+		rssi, err := strconv.ParseFloat(deviceData["wifiRssi"], 64)
+		if err == nil {
+			sc.metrics.SLZBWifiRSSI.With(device).Set(rssi)
+		} else {
+			sc.metrics.SLZBWifiRSSI.DeletePartialMatch(device)
 		}
-
-		sc.metrics.SLZBWifiRSSI.With(prometheus.Labels{
-			"device": deviceName,
-		}).Set(rssi)
 
 		slog.Info("Ethernet disconnected from device info", "device", deviceName, "wifi_ssid", wifiSsid, "wifi_rssi", rssi)
 	}
@@ -745,6 +796,8 @@ func (sc *SLZBCollector) collectFirmwareStatus(ctx context.Context, deviceName s
 	firmwareVersion := "unknown"
 	if deviceInfo, ok := sc.deviceInfo["VERSION"]; ok {
 		firmwareVersion = deviceInfo
+
+		sc.metrics.SLZBFirmwareCurrentVersion.DeletePartialMatch(prometheus.Labels{"device": deviceName})
 		sc.metrics.SLZBFirmwareCurrentVersion.With(prometheus.Labels{
 			"device":     deviceName,
 			"version":    deviceInfo,
@@ -819,10 +872,7 @@ func (sc *SLZBCollector) collectConfigurationMetrics(ctx context.Context, device
 			"action":     "4",
 			"error_type": "request_error",
 		}).Inc()
-		sc.metrics.SLZBAPITimeoutErrorsTotal.With(prometheus.Labels{
-			"device": deviceName,
-			"action": "4",
-		}).Inc()
+		sc.countTimeout(deviceName, "4", err)
 		slog.Error("Failed to get configuration file list", "error", err)
 
 		return false
@@ -992,7 +1042,7 @@ func (sc *SLZBCollector) parseUptime(uptimeStr string) int64 {
 	// Trim whitespace
 	uptimeStr = strings.TrimSpace(uptimeStr)
 	if uptimeStr == "" {
-		slog.Warn("Empty uptime string")
+		slog.Debug("Empty uptime string")
 		return 0
 	}
 
