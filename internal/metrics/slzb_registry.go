@@ -16,6 +16,7 @@ type SLZBRegistry struct {
 	SLZBUptime            *prometheus.GaugeVec
 	SLZBSocketUptime      *prometheus.GaugeVec
 	SLZBSocketConnected   *prometheus.GaugeVec
+	SLZBSocketConnections *prometheus.GaugeVec
 	SLZBDeviceMode        *prometheus.GaugeVec
 	SLZBHeapFree          *prometheus.GaugeVec
 	SLZBHeapSize          *prometheus.GaugeVec
@@ -103,10 +104,20 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 			Name: "slzb_socket_connected",
 			Help: "SLZB socket connection status (1=connected, 0=disconnected)",
 		},
-		[]string{"device", "connections"},
+		[]string{"device"},
 	)
 
-	baseRegistry.AddMetricInfo("slzb_socket_connected", "SLZB socket connection status (1=connected, 0=disconnected)", []string{"device", "connections"})
+	baseRegistry.AddMetricInfo("slzb_socket_connected", "SLZB socket connection status (1=connected, 0=disconnected)", []string{"device"})
+
+	slzb.SLZBSocketConnections = factory.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "slzb_socket_connections",
+			Help: "Number of clients connected to the SLZB socket",
+		},
+		[]string{"device"},
+	)
+
+	baseRegistry.AddMetricInfo("slzb_socket_connections", "Number of clients connected to the SLZB socket", []string{"device"})
 
 	slzb.SLZBDeviceMode = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
