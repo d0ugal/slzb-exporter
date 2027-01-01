@@ -151,20 +151,20 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 			Name: "slzb_device_ethernet_connected",
 			Help: "SLZB device Ethernet connection status (1=connected, 0=disconnected)",
 		},
-		[]string{"device", "ip_address", "mac_address", "gateway", "subnet_mask", "dns_server", "speed_mbps"},
+		[]string{"device", "ip_address", "mac_address", "gateway", "subnet_mask", "speed_mbps"},
 	)
 
-	baseRegistry.AddMetricInfo("slzb_device_ethernet_connected", "SLZB device Ethernet connection status (1=connected, 0=disconnected)", []string{"device", "ip_address", "mac_address", "gateway", "subnet_mask", "dns_server", "speed_mbps"})
+	baseRegistry.AddMetricInfo("slzb_device_ethernet_connected", "SLZB device Ethernet connection status (1=connected, 0=disconnected)", []string{"device", "ip_address", "mac_address", "gateway", "subnet_mask", "speed_mbps"})
 
 	slzb.SLZBWifiConnected = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
 			Name: "slzb_device_wifi_connected",
 			Help: "SLZB device WiFi connection status (1=connected, 0=disconnected)",
 		},
-		[]string{"device", "ssid", "ip_address", "mac_address", "gateway", "subnet_mask", "dns_server"},
+		[]string{"device", "ssid", "ip_address", "mac_address", "gateway", "subnet_mask"},
 	)
 
-	baseRegistry.AddMetricInfo("slzb_device_wifi_connected", "SLZB device WiFi connection status (1=connected, 0=disconnected)", []string{"device", "ssid", "ip_address", "mac_address", "gateway", "subnet_mask", "dns_server"})
+	baseRegistry.AddMetricInfo("slzb_device_wifi_connected", "SLZB device WiFi connection status (1=connected, 0=disconnected)", []string{"device", "ssid", "ip_address", "mac_address", "gateway", "subnet_mask"})
 
 	slzb.SLZBWifiRSSI = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
@@ -232,10 +232,10 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 			Name: "slzb_firmware_current_version",
 			Help: "Current firmware version (always 1, used for joining with labels)",
 		},
-		[]string{"device", "version", "build_date"},
+		[]string{"device", "version"},
 	)
 
-	baseRegistry.AddMetricInfo("slzb_firmware_current_version", "Current firmware version (always 1, used for joining with labels)", []string{"device", "version", "build_date"})
+	baseRegistry.AddMetricInfo("slzb_firmware_current_version", "Current firmware version (always 1, used for joining with labels)", []string{"device", "version"})
 
 	// Configuration Management
 	slzb.SLZBConfigFileCount = factory.NewGaugeVec(

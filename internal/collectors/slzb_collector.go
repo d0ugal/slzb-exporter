@@ -156,7 +156,7 @@ func (sc *SLZBCollector) collectMetrics(ctx context.Context) {
 		}
 
 		// Log collection summary
-		slog.Info("Collection cycle completed",
+		slog.Debug("Collection cycle completed",
 			"device", deviceID,
 			"successful", successfulCollections,
 			"total", totalCollections,
@@ -371,8 +371,13 @@ func (sc *SLZBCollector) collectDeviceInfo(ctx context.Context, deviceName strin
 		return result
 	}
 
-	// Fallback to default values if header is not available
-	sc.setDefaultDeviceInfo(deviceName)
+	// Without the header there is nothing to report, and old values would go stale
+	sc.metrics.SLZBHTTPErrorsTotal.With(prometheus.Labels{
+		"device":     deviceName,
+		"action":     "0",
+		"error_type": "missing_data",
+	}).Inc()
+	slog.Error("Device answered without the respValuesArr header", "device", deviceName)
 
 	totalDuration := time.Since(startTime).Seconds()
 
@@ -381,12 +386,12 @@ func (sc *SLZBCollector) collectDeviceInfo(ctx context.Context, deviceName strin
 			attribute.Float64("api_request.duration_seconds", apiDuration),
 			attribute.Float64("total.duration_seconds", totalDuration),
 		)
-		collectorSpan.AddEvent("device_info_defaults_set",
+		collectorSpan.AddEvent("device_info_missing",
 			attribute.Float64("total_duration_seconds", totalDuration),
 		)
 	}
 
-	return true
+	return false
 }
 
 // countTimeout counts a failed request that failed by running out of time
@@ -499,7 +504,7 @@ func (sc *SLZBCollector) processDeviceData(ctx context.Context, deviceName, resp
 		)
 	}
 
-	slog.Info("Device info collected from respValuesArr", "device", deviceName, "info", deviceData)
+	slog.Debug("Device info collected from respValuesArr", "device", deviceName, "info", deviceData)
 
 	return true
 }
@@ -634,7 +639,6 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 	macAddr := "unknown"
 	gateway := "unknown"
 	subnet := "unknown"
-	dns := "unknown"
 	speedMbps := "unknown"
 
 	// Check ethernet connection status
@@ -657,10 +661,6 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 		if mask, ok := deviceData["etchMask"]; ok && mask != "" {
 			subnet = mask
 		}
-		// DNS is not available in device info, so we'll use gateway as DNS
-		if gate, ok := deviceData["ethGate"]; ok && gate != "" {
-			dns = gate
-		}
 		// Get ethernet speed
 		if ethSpeedStr, ok := deviceData["ethSpd"]; ok {
 			if ethSpeed := sc.parseEthernetSpeed(ethSpeedStr); ethSpeed > 0 {
@@ -682,7 +682,6 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			"mac_address": macAddr,
 			"gateway":     gateway,
 			"subnet_mask": subnet,
-			"dns_server":  dns,
 			"speed_mbps":  speedMbps,
 		}).Set(1)
 		sc.metrics.SLZBWifiConnected.With(prometheus.Labels{
@@ -692,10 +691,9 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			"mac_address": "none",
 			"gateway":     "none",
 			"subnet_mask": "none",
-			"dns_server":  "none",
 		}).Set(0)
 		sc.metrics.SLZBWifiRSSI.DeletePartialMatch(device)
-		slog.Info("Ethernet connected from device info", "device", deviceName, "ip", ipAddr, "mac", macAddr, "gateway", gateway, "subnet", subnet, "dns", dns, "speed", speedMbps)
+		slog.Debug("Ethernet connected from device info", "device", deviceName, "ip", ipAddr, "mac", macAddr, "gateway", gateway, "subnet", subnet, "speed", speedMbps)
 	} else {
 		sc.metrics.SLZBEthernetConnected.With(prometheus.Labels{
 			"device":      deviceName,
@@ -703,7 +701,6 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			"mac_address": "unknown",
 			"gateway":     "unknown",
 			"subnet_mask": "unknown",
-			"dns_server":  "unknown",
 			"speed_mbps":  "unknown",
 		}).Set(0)
 
@@ -746,7 +743,6 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			"mac_address": wifiMac,
 			"gateway":     wifiGateway,
 			"subnet_mask": wifiSubnet,
-			"dns_server":  wifiGateway,
 		}).Set(wifiConnected)
 
 		// A radio that is off reports "Off", which is not a signal strength
@@ -757,16 +753,8 @@ func (sc *SLZBCollector) updateDeviceNetworkMetrics(deviceName string, deviceDat
 			sc.metrics.SLZBWifiRSSI.DeletePartialMatch(device)
 		}
 
-		slog.Info("Ethernet disconnected from device info", "device", deviceName, "wifi_ssid", wifiSsid, "wifi_rssi", rssi)
+		slog.Debug("Ethernet disconnected from device info", "device", deviceName, "wifi_ssid", wifiSsid, "wifi_rssi", rssi)
 	}
-}
-
-// setDefaultDeviceInfo sets default device information when header is not available
-func (sc *SLZBCollector) setDefaultDeviceInfo(deviceName string) {
-	sc.deviceInfo["name"] = "SLZB"
-	sc.deviceInfo["model"] = "SLZB"
-	sc.deviceInfo["firmware"] = "unknown"
-	slog.Debug("Device info collected with defaults", "device", deviceName, "info", sc.deviceInfo)
 }
 
 // NEW: collectFirmwareStatus collects firmware version and update status
@@ -788,9 +776,8 @@ func (sc *SLZBCollector) collectFirmwareStatus(ctx context.Context, deviceName s
 	if deviceInfo, ok := sc.deviceInfo["VERSION"]; ok {
 		sc.metrics.SLZBFirmwareCurrentVersion.DeletePartialMatch(prometheus.Labels{"device": deviceName})
 		sc.metrics.SLZBFirmwareCurrentVersion.With(prometheus.Labels{
-			"device":     deviceName,
-			"version":    deviceInfo,
-			"build_date": "unknown",
+			"device":  deviceName,
+			"version": deviceInfo,
 		}).Set(1)
 	} else {
 		if collectorSpan != nil {
@@ -1079,25 +1066,25 @@ func (sc *SLZBCollector) parseEthernetSpeed(speedStr string) float64 {
 	speedStr = strings.TrimSpace(speedStr)
 	if speedStr == "" {
 		slog.Warn("Empty ethernet speed string")
-		return 100.0
+		return 0
 	}
 
 	parts := strings.Fields(speedStr)
 	if len(parts) != 2 {
 		slog.Warn("Invalid ethernet speed format - expected 2 parts", "speed", speedStr, "parts", parts)
-		return 100.0
+		return 0
 	}
 
 	// Parse speed value
 	speed, err := strconv.ParseFloat(parts[0], 64)
 	if err != nil {
 		slog.Warn("Invalid speed value", "speed", speedStr, "value", parts[0], "error", err)
-		return 100.0
+		return 0
 	}
 
 	if speed < 0 {
 		slog.Warn("Negative speed value", "speed", speedStr, "value", speed)
-		return 100.0
+		return 0
 	}
 
 	// Parse unit
@@ -1111,7 +1098,7 @@ func (sc *SLZBCollector) parseEthernetSpeed(speedStr string) float64 {
 		return speed / 1000
 	default:
 		slog.Warn("Unknown speed unit", "speed", speedStr, "unit", parts[1])
-		return 100.0
+		return 0
 	}
 }
 
