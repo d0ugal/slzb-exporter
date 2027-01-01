@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0](https://github.com/d0ugal/slzb-exporter/compare/v2.16.78...v3.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* the dns_server label is removed from slzb_device_ethernet_connected and slzb_device_wifi_connected, and build_date from slzb_firmware_current_version.
+* the exporter now refuses to start with an invalid interval, port or device address.
+* slzb_device_connected (use slzb_device_reachable), slzb_firmware_last_check_timestamp and slzb_config_backup_status are removed; slzb_last_collection_timestamp is now slzb_last_collection_timestamp_seconds; slzb_device_heap_ratio is now slzb_device_heap_free_ratio, from 0 to 1.
+* heap byte metrics are now in bytes (1024 times larger), slzb_socket_connected no longer has a connections label (see slzb_socket_connections), and device series are absent while the device is unreachable.
+* both metrics are removed, with their dashboard panels.
+
+### Bug Fixes
+
+* drop invented labels and report missing device data ([73e67b5](https://github.com/d0ugal/slzb-exporter/commit/73e67b5b1a15e1854399197da80dcfb6741b9055))
+* drop previous network series when the link changes ([e0cbafe](https://github.com/d0ugal/slzb-exporter/commit/e0cbafee78f5819debc8b5dcbfc7c9ffe4abba87))
+* reject unusable settings at start ([9cc55ee](https://github.com/d0ugal/slzb-exporter/commit/9cc55eec9f7eb8f453f9a3c325078d2c38404a3a))
+* remove invented metrics and rename heap and timestamp metrics ([4571468](https://github.com/d0ugal/slzb-exporter/commit/457146870d43c4928b2de574d99ff0eb1bca3e4c))
+* report correct heap sizes and drop stale device series ([66879f5](https://github.com/d0ugal/slzb-exporter/commit/66879f566d290189834fbe5c04691541002c7b06))
+* stop reporting made-up update and backup values ([fd325d0](https://github.com/d0ugal/slzb-exporter/commit/fd325d0d92b6a5e1923fbf02bdde12c09f27a81f))
+* Update module github.com/cloudwego/base64x to v0.1.8 ([6ac224c](https://github.com/d0ugal/slzb-exporter/commit/6ac224c4aeb00559c4d0195ea617e1c0991ec286))
+* Update module github.com/d0ugal/promexporter to v1.14.80 ([dd92a34](https://github.com/d0ugal/slzb-exporter/commit/dd92a344f9472d9ee9e59a17a08151f5f076c9d9))
+* Update module github.com/d0ugal/promexporter to v1.14.81 ([324d463](https://github.com/d0ugal/slzb-exporter/commit/324d46370b6a106dcaac9d2981b5e391628dd172))
+* Update module github.com/gin-contrib/sse to v1.3.0 ([3d0fb7a](https://github.com/d0ugal/slzb-exporter/commit/3d0fb7aa7cbad7bec88adb780dc7322f3afe4221))
+
 ## [2.16.78](https://github.com/d0ugal/slzb-exporter/compare/v2.16.77...v2.16.78) (2026-12-28)
 
 
