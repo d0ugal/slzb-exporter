@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"time"
@@ -36,14 +37,15 @@ func LoadConfig() (*Config, error) {
 		baseConfig.Server.Host = "0.0.0.0"
 	}
 
+	baseConfig.Server.Port = 9110
+
 	if portStr := os.Getenv("SLZB_EXPORTER_SERVER_PORT"); portStr != "" {
-		if port, err := strconv.Atoi(portStr); err == nil {
-			baseConfig.Server.Port = port
-		} else {
-			baseConfig.Server.Port = 9110
+		port, err := strconv.Atoi(portStr)
+		if err != nil || port < 1 || port > 65535 {
+			return nil, fmt.Errorf("SLZB_EXPORTER_SERVER_PORT %q is not a port number", portStr)
 		}
-	} else {
-		baseConfig.Server.Port = 9110
+
+		baseConfig.Server.Port = port
 	}
 
 	// Logging configuration
@@ -78,14 +80,19 @@ func LoadConfig() (*Config, error) {
 		cfg.SLZB.APIURL = "http://slzb-device.local"
 	}
 
+	if parsed, err := url.Parse(cfg.SLZB.APIURL); err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return nil, fmt.Errorf("SLZB_EXPORTER_SLZB_API_URL must be an http:// or https:// address")
+	}
+
+	cfg.SLZB.Interval = 10 * time.Second
+
 	if intervalStr := os.Getenv("SLZB_EXPORTER_METRICS_DEFAULT_INTERVAL"); intervalStr != "" {
-		if interval, err := time.ParseDuration(intervalStr); err == nil {
-			cfg.SLZB.Interval = interval
-		} else {
-			cfg.SLZB.Interval = 10 * time.Second
+		interval, err := time.ParseDuration(intervalStr)
+		if err != nil || interval <= 0 {
+			return nil, fmt.Errorf("SLZB_EXPORTER_METRICS_DEFAULT_INTERVAL %q is not a positive duration such as 30s", intervalStr)
 		}
-	} else {
-		cfg.SLZB.Interval = 10 * time.Second
+
+		cfg.SLZB.Interval = interval
 	}
 
 	return cfg, nil
