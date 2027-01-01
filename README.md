@@ -17,15 +17,15 @@ A Prometheus exporter for SLZB-06 Zigbee 3.0 PoE Ethernet USB Adapters.
 | `slzb_device_heap_free_bytes` | gauge | `device` | SLZB device free heap memory in bytes |
 | `slzb_device_heap_size_bytes` | gauge | `device` | SLZB device total heap memory in bytes |
 | `slzb_device_heap_free_ratio` | gauge | `device` | Fraction of the SLZB device heap that is free (0 to 1) |
-| `slzb_device_ethernet_connected` | gauge | `device`, `ip_address`, `mac_address`, `gateway`, `subnet_mask`, `dns_server`, `speed_mbps` | SLZB device Ethernet connection status (1=connected, 0=disconnected) |
-| `slzb_device_wifi_connected` | gauge | `device`, `ssid`, `ip_address`, `mac_address`, `gateway`, `subnet_mask`, `dns_server` | SLZB device WiFi connection status (1=connected, 0=disconnected) |
+| `slzb_device_ethernet_connected` | gauge | `device`, `ip_address`, `mac_address`, `gateway`, `subnet_mask`, `speed_mbps` | SLZB device Ethernet connection status (1=connected, 0=disconnected) |
+| `slzb_device_wifi_connected` | gauge | `device`, `ssid`, `ip_address`, `mac_address`, `gateway`, `subnet_mask` | SLZB device WiFi connection status (1=connected, 0=disconnected) |
 | `slzb_device_wifi_rssi_dbm` | gauge | `device` | SLZB device WiFi signal strength in dBm |
 | `slzb_http_requests_total` | counter | `device`, `action`, `status` | Total number of HTTP requests made by exporter to SLZB device API |
 | `slzb_http_errors_total` | counter | `device`, `action`, `error_type` | Total number of HTTP errors when making requests to SLZB device API |
 | `slzb_device_reachable` | gauge | `device` | SLZB device reachability status (1=reachable, 0=unreachable) |
 | `slzb_last_collection_timestamp_seconds` | gauge | `device` | Unix timestamp of the last successful collection from SLZB device |
 | `slzb_collection_errors_total` | counter | `device`, `error_type` | Total number of collection errors for SLZB device by error type |
-| `slzb_firmware_current_version` | gauge | `device`, `version`, `build_date` | Current firmware version (always 1, used for joining with labels) |
+| `slzb_firmware_current_version` | gauge | `device`, `version` | Current firmware version (always 1, used for joining with labels) |
 | `slzb_config_files` | gauge | `device`, `file_type` | Number of configuration files on the device |
 | `slzb_api_response_time_seconds` | histogram | `device`, `action` | Histogram of API response times in seconds |
 | `slzb_api_timeout_errors_total` | counter | `device`, `action` | Total number of API timeout errors when making requests to SLZB device |

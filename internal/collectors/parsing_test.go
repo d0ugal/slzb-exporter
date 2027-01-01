@@ -208,37 +208,37 @@ func TestParseEthernetSpeedInvalid(t *testing.T) {
 		{
 			name:     "Empty string",
 			input:    "",
-			expected: 100.0, // Default value
+			expected: 0,
 		},
 		{
 			name:     "Invalid format - no unit",
 			input:    "100",
-			expected: 100.0, // Default value
+			expected: 0,
 		},
 		{
 			name:     "Invalid format - unknown unit",
 			input:    "100 Tbps",
-			expected: 100.0, // Default value
+			expected: 0,
 		},
 		{
 			name:     "Invalid format - non-numeric",
 			input:    "abc Mbps",
-			expected: 100.0, // Default value
+			expected: 0,
 		},
 		{
 			name:     "Invalid format - negative value",
 			input:    "-100 Mbps",
-			expected: 100.0, // Default value
+			expected: 0,
 		},
 		{
-			name:     "Invalid format - extra spaces",
+			name:     "Extra spaces",
 			input:    "  100  Mbps  ",
-			expected: 100.0, // Default value
+			expected: 100,
 		},
 		{
 			name:     "Invalid format - missing value",
 			input:    "Mbps",
-			expected: 100.0, // Default value
+			expected: 0,
 		},
 	}
 

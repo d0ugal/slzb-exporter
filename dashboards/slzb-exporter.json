@@ -1046,7 +1046,6 @@
             },
             "renameByName": {
               "device": "Device",
-              "dns_server": "DNS",
               "gateway": "Gateway",
               "ip_address": "IP",
               "mac_address": "MAC",
