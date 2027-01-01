@@ -173,83 +173,6 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "1 when the SLZB device reports a connection.",
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "red",
-                  "index": 0,
-                  "text": "Down"
-                },
-                "1": {
-                  "color": "green",
-                  "index": 1,
-                  "text": "Up"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
-        "y": 0
-      },
-      "id": 3,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "slzb_device_connected{job=~\"$job\", device=~\"$device\"}",
-          "instant": true,
-          "legendFormat": "",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "Connected",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
       "description": "Time since the last successful collection. Turns amber then red if collections stall.",
       "fieldConfig": {
         "defaults": {
@@ -301,7 +224,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "time() - slzb_last_collection_timestamp{job=~\"$job\", device=~\"$device\"}",
+          "expr": "time() - slzb_last_collection_timestamp_seconds{job=~\"$job\", device=~\"$device\"}",
           "instant": true,
           "legendFormat": "",
           "range": false,
@@ -585,7 +508,7 @@
             "showPoints": "never",
             "spanNulls": true
           },
-          "max": 100,
+          "max": 1,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
@@ -596,15 +519,15 @@
               },
               {
                 "color": "orange",
-                "value": 20
+                "value": 0.2
               },
               {
                 "color": "green",
-                "value": 40
+                "value": 0.4
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percentunit"
         },
         "overrides": []
       },
@@ -633,7 +556,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "slzb_device_heap_ratio{job=~\"$job\", device=~\"$device\"}",
+          "expr": "slzb_device_heap_free_ratio{job=~\"$job\", device=~\"$device\"}",
           "instant": false,
           "legendFormat": "free % {{device}}",
           "range": true,
@@ -876,17 +799,6 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "slzb_device_connected{job=~\"$job\", device=~\"$device\"}",
-          "instant": false,
-          "legendFormat": "connected {{device}}",
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
           "expr": "slzb_socket_connected{job=~\"$job\", device=~\"$device\"}",
           "instant": false,
           "legendFormat": "socket {{device}}",
@@ -894,7 +806,7 @@
           "refId": "C"
         }
       ],
-      "title": "Reachable and Connected",
+      "title": "Reachable and Socket Connected",
       "type": "timeseries"
     },
     {
@@ -1158,160 +1070,6 @@
       "panels": [],
       "title": "Firmware and configuration",
       "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": "Age of the last firmware check.",
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": true
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 3600
-              },
-              {
-                "color": "red",
-                "value": 86400
-              }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 29
-      },
-      "id": 21,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "time() - slzb_firmware_last_check_timestamp{job=~\"$job\", device=~\"$device\"}",
-          "instant": false,
-          "legendFormat": "{{device}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Time Since Firmware Check",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "description": "1 means the last configuration backup succeeded. The exporter currently reports 0 for auto backups.",
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "lineWidth": 1,
-            "showPoints": "never",
-            "spanNulls": true
-          },
-          "decimals": 0,
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "red",
-                  "index": 0,
-                  "text": "Failed"
-                },
-                "1": {
-                  "color": "green",
-                  "index": 1,
-                  "text": "OK"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "max": 1.1,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 4,
-        "x": 16,
-        "y": 29
-      },
-      "id": 22,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "slzb_config_backup_status{job=~\"$job\", device=~\"$device\"}",
-          "instant": false,
-          "legendFormat": "{{backup_type}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Config Backup Status",
-      "type": "timeseries"
     },
     {
       "datasource": {

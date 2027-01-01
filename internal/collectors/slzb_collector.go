@@ -172,9 +172,6 @@ func (sc *SLZBCollector) collectMetrics(ctx context.Context) {
 		sc.metrics.SLZBDeviceReachable.With(prometheus.Labels{
 			"device": deviceID,
 		}).Set(1)
-		sc.metrics.SLZBConnected.With(prometheus.Labels{
-			"device": deviceID,
-		}).Set(1)
 
 		if collectorSpan != nil {
 			collectorSpan.SetAttributes(
@@ -189,9 +186,6 @@ func (sc *SLZBCollector) collectMetrics(ctx context.Context) {
 		successfulCollections++
 	} else {
 		sc.metrics.SLZBDeviceReachable.With(prometheus.Labels{
-			"device": deviceID,
-		}).Set(0)
-		sc.metrics.SLZBConnected.With(prometheus.Labels{
 			"device": deviceID,
 		}).Set(0)
 		sc.metrics.SLZBCollectionErrors.With(prometheus.Labels{
@@ -285,7 +279,7 @@ func (sc *SLZBCollector) dropDeviceSeries(deviceName string) {
 		sc.metrics.SLZBSocketConnected, sc.metrics.SLZBSocketConnections, sc.metrics.SLZBDeviceMode,
 		sc.metrics.SLZBHeapFree, sc.metrics.SLZBHeapSize, sc.metrics.SLZBHeapRatio,
 		sc.metrics.SLZBEthernetConnected, sc.metrics.SLZBWifiConnected, sc.metrics.SLZBWifiRSSI,
-		sc.metrics.SLZBFirmwareCurrentVersion, sc.metrics.SLZBConfigFileCount, sc.metrics.SLZBConfigBackupStatus,
+		sc.metrics.SLZBFirmwareCurrentVersion, sc.metrics.SLZBConfigFileCount,
 	} {
 		gauge.DeletePartialMatch(device)
 	}
@@ -625,7 +619,7 @@ func (sc *SLZBCollector) updateDeviceHeapMetrics(deviceName string, deviceData m
 
 	// Calculate heap ratio if both values are valid
 	if heapFreeValid && heapSizeValid && heapSize > 0 {
-		heapRatio := (heapFree / heapSize) * 100.0 // Convert to percentage
+		heapRatio := heapFree / heapSize
 		sc.metrics.SLZBHeapRatio.With(prometheus.Labels{
 			"device": deviceName,
 		}).Set(heapRatio)
@@ -790,13 +784,8 @@ func (sc *SLZBCollector) collectFirmwareStatus(ctx context.Context, deviceName s
 		defer collectorSpan.End()
 	}
 
-	startTime := time.Now()
-
 	// Get firmware information from device info (already collected)
-	firmwareVersion := "unknown"
 	if deviceInfo, ok := sc.deviceInfo["VERSION"]; ok {
-		firmwareVersion = deviceInfo
-
 		sc.metrics.SLZBFirmwareCurrentVersion.DeletePartialMatch(prometheus.Labels{"device": deviceName})
 		sc.metrics.SLZBFirmwareCurrentVersion.With(prometheus.Labels{
 			"device":     deviceName,
@@ -809,29 +798,7 @@ func (sc *SLZBCollector) collectFirmwareStatus(ctx context.Context, deviceName s
 		}
 	}
 
-	sc.metrics.SLZBFirmwareLastCheckTime.With(prometheus.Labels{
-		"device": deviceName,
-	}).Set(float64(time.Now().Unix()))
-
-	// Record API response time (using device info collection time)
-	responseTime := time.Since(startTime).Seconds()
-	sc.metrics.SLZBAPIResponseTimeSeconds.With(prometheus.Labels{
-		"device": deviceName,
-		"action": "firmware",
-	}).Observe(responseTime)
-
-	if collectorSpan != nil {
-		collectorSpan.SetAttributes(
-			attribute.Float64("collection.duration_seconds", responseTime),
-			attribute.String("firmware.version", firmwareVersion),
-		)
-		collectorSpan.AddEvent("firmware_status_collected",
-			attribute.String("version", firmwareVersion),
-			attribute.Float64("duration_seconds", responseTime),
-		)
-	}
-
-	slog.Debug("Firmware status collected", "device", deviceName, "response_time", responseTime)
+	slog.Debug("Firmware status collected", "device", deviceName)
 
 	return true
 }
@@ -997,19 +964,6 @@ func (sc *SLZBCollector) collectConfigurationMetrics(ctx context.Context, device
 		"device":    deviceName,
 		"file_type": "backup",
 	}).Set(float64(backupFiles))
-
-	// Set backup status (assuming success if backup files exist)
-	if backupFiles > 0 {
-		sc.metrics.SLZBConfigBackupStatus.With(prometheus.Labels{
-			"device":      deviceName,
-			"backup_type": "auto",
-		}).Set(1)
-	} else {
-		sc.metrics.SLZBConfigBackupStatus.With(prometheus.Labels{
-			"device":      deviceName,
-			"backup_type": "auto",
-		}).Set(0)
-	}
 
 	totalDuration := time.Since(startTime).Seconds()
 
