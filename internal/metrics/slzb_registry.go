@@ -11,7 +11,6 @@ type SLZBRegistry struct {
 	*promexporter_metrics.Registry
 
 	// SLZB device metrics
-	SLZBConnected         *prometheus.GaugeVec
 	SLZBDeviceTemp        *prometheus.GaugeVec
 	SLZBUptime            *prometheus.GaugeVec
 	SLZBSocketUptime      *prometheus.GaugeVec
@@ -36,11 +35,9 @@ type SLZBRegistry struct {
 
 	// Firmware Update Status
 	SLZBFirmwareCurrentVersion *prometheus.GaugeVec
-	SLZBFirmwareLastCheckTime  *prometheus.GaugeVec
 
 	// Configuration Management
-	SLZBConfigBackupStatus *prometheus.GaugeVec
-	SLZBConfigFileCount    *prometheus.GaugeVec
+	SLZBConfigFileCount *prometheus.GaugeVec
 
 	// Performance Benchmarks
 	SLZBAPIResponseTimeSeconds    *prometheus.HistogramVec
@@ -59,16 +56,6 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 	}
 
 	// SLZB device metrics
-	slzb.SLZBConnected = factory.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "slzb_device_connected",
-			Help: "SLZB device connection status (1=connected, 0=disconnected)",
-		},
-		[]string{"device"},
-	)
-
-	baseRegistry.AddMetricInfo("slzb_device_connected", "SLZB device connection status (1=connected, 0=disconnected)", []string{"device"})
-
 	slzb.SLZBDeviceTemp = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
 			Name: "slzb_device_temperature_celsius",
@@ -151,13 +138,13 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 
 	slzb.SLZBHeapRatio = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
-			Name: "slzb_device_heap_ratio",
-			Help: "SLZB device heap usage ratio as percentage (free heap / total heap * 100)",
+			Name: "slzb_device_heap_free_ratio",
+			Help: "Fraction of the SLZB device heap that is free (0 to 1)",
 		},
 		[]string{"device"},
 	)
 
-	baseRegistry.AddMetricInfo("slzb_device_heap_ratio", "SLZB device heap usage ratio as percentage (free heap / total heap * 100)", []string{"device"})
+	baseRegistry.AddMetricInfo("slzb_device_heap_free_ratio", "Fraction of the SLZB device heap that is free (0 to 1)", []string{"device"})
 
 	slzb.SLZBEthernetConnected = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
@@ -221,13 +208,13 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 
 	slzb.SLZBLastCollectionTime = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
-			Name: "slzb_last_collection_timestamp",
+			Name: "slzb_last_collection_timestamp_seconds",
 			Help: "Unix timestamp of the last successful collection from SLZB device",
 		},
 		[]string{"device"},
 	)
 
-	baseRegistry.AddMetricInfo("slzb_last_collection_timestamp", "Unix timestamp of the last successful collection from SLZB device", []string{"device"})
+	baseRegistry.AddMetricInfo("slzb_last_collection_timestamp_seconds", "Unix timestamp of the last successful collection from SLZB device", []string{"device"})
 
 	slzb.SLZBCollectionErrors = factory.NewCounterVec(
 		prometheus.CounterOpts{
@@ -250,27 +237,7 @@ func NewSLZBRegistry(baseRegistry *promexporter_metrics.Registry) *SLZBRegistry 
 
 	baseRegistry.AddMetricInfo("slzb_firmware_current_version", "Current firmware version (always 1, used for joining with labels)", []string{"device", "version", "build_date"})
 
-	slzb.SLZBFirmwareLastCheckTime = factory.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "slzb_firmware_last_check_timestamp",
-			Help: "Unix timestamp of last firmware check",
-		},
-		[]string{"device"},
-	)
-
-	baseRegistry.AddMetricInfo("slzb_firmware_last_check_timestamp", "Unix timestamp of last firmware check", []string{"device"})
-
 	// Configuration Management
-	slzb.SLZBConfigBackupStatus = factory.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "slzb_config_backup_status",
-			Help: "Status of the last configuration backup (1=success, 0=failure)",
-		},
-		[]string{"device", "backup_type"},
-	)
-
-	baseRegistry.AddMetricInfo("slzb_config_backup_status", "Status of the last configuration backup (1=success, 0=failure)", []string{"device", "backup_type"})
-
 	slzb.SLZBConfigFileCount = factory.NewGaugeVec(
 		prometheus.GaugeOpts{
 			Name: "slzb_config_files",
